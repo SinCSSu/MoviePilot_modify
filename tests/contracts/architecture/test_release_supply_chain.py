@@ -488,7 +488,7 @@ def test_release_publishes_free_threaded_image_with_separate_metadata_and_cache(
     metadata = indexed["Docker Meta free-threaded"]
     publish = indexed["Publish free-threaded multi-architecture image"]
 
-    assert "moviepilot-v3t" in metadata["with"]["images"]
+    assert "${{ github.repository }}-v3t" in metadata["with"]["images"]
     assert "MOVIEPILOT_PYTHON_VARIANT=free-threaded" in publish["with"]["build-args"]
     assert "scope=moviepilot-v3t-docker-amd64" in publish["with"]["cache-from"]
     assert "scope=moviepilot-v3t-docker-arm64" in publish["with"]["cache-from"]
@@ -515,8 +515,7 @@ def test_release_publishes_version_and_latest_tags_for_both_image_variants() -> 
     )
 
     standard_images = indexed["Docker Meta"]["with"]["images"]
-    assert "${{ secrets.DOCKER_USERNAME }}/moviepilot" in standard_images
-    assert "${{ secrets.DOCKER_USERNAME }}/moviepilot-v3" in standard_images
+    assert "${{ secrets.DOCKER_USERNAME }}" not in standard_images
     assert "ghcr.io/${{ github.repository }}" in standard_images
 
 
