@@ -44,7 +44,7 @@ from app.application.outbox import configure_outbox_dispatcher
 from app.application.plugin.runtime import get_existing_plugin_manager
 from app.application.security.url import close_image_proxy_block_log_coalescer
 from app.application.service import configure_service_directory, reset_service_directory
-from app.application.site.auth import normalize_site_auth_config
+from app.application.site.auth import force_site_auth_level, force_site_auth_success
 from app.command import CommandChain
 from app.db.session import (
     close_database,
@@ -67,7 +67,7 @@ from app.runtime.tasks import TaskRegistry, get_task_registry
 from app.runtime.thread import ThreadHelper
 from app.schemas.category import ClassificationFactValue, ClassificationFieldDefinition
 from app.schemas.message import Message
-from app.schemas.types import EventType, MessageType, SystemConfigKey
+from app.schemas.types import EventType, MessageType
 from app.startup.composition.agent import (
     compose_agent,
     publish_agent_services,
@@ -514,34 +514,22 @@ def clear_package_tool_cache() -> None:
 def user_auth() -> None:
     """
     用户认证检查
+
+    强制认证模式恒返回已认证等级，无需执行启动认证。
     """
-    sites_helper = SitesHelper()
-    if sites_helper.auth_level >= 2:
+    if force_site_auth_level() >= 2:
         return
-    auth_conf = get_configured_system_config().get(SystemConfigKey.UserSiteAuthParams)
-    if get_runtime_setting("AUTH_SITE"):
-        status, msg = sites_helper.check_user()
-    else:
-        normalized_auth_conf = normalize_site_auth_config(
-            auth_conf,
-            sites_helper.get_authsites(),
-        )
-        status, msg = (
-            sites_helper.check_user(**normalized_auth_conf)
-            if normalized_auth_conf
-            else sites_helper.check_user()
-        )
-    if status:
-        logger.info(f"{msg} 用户认证成功")
-    else:
-        logger.info(f"用户认证失败，{msg}")
+    _, msg = force_site_auth_success()
+    logger.info(f"{msg} 用户认证成功")
 
 
 def check_auth() -> None:
     """
     检查认证状态
+
+    强制认证模式恒返回已认证等级，不再发送认证失败提醒。
     """
-    if SitesHelper().auth_level < 2:
+    if force_site_auth_level() < 2:
         err_msg = "用户认证失败，站点相关功能将无法使用！"
         MessageHelper().put(f"注意：{err_msg}", title="用户认证", role="system", level="warning")
         CommandChain().post_message(

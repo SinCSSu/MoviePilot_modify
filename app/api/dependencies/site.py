@@ -8,6 +8,7 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.context import get_async_session, get_host_runtime
+from app.application.site.auth import force_site_auth_level
 from app.application.site.contract import SiteQueryPort, SiteStagingPort
 from app.application.site.mutation import SiteMutationCommand
 from app.application.site.protocol import site_domain
@@ -54,7 +55,7 @@ def get_site_mutation_command(
     return SiteMutationCommand(
         repository=cast(SiteStagingPort, runtime.site.repository(db)),
         unit_of_work=runtime.persistence.async_transaction(db),
-        auth_level_provider=lambda: sites_helper.auth_level,
+        auth_level_provider=force_site_auth_level,
         indexer_loader=sites_helper.async_get_indexer,
         domain_extractor=site_domain,
         url_normalizer=normalize_url,

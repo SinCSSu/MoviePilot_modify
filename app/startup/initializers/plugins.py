@@ -90,7 +90,7 @@ from app.application.plugin.transaction import (
     get_plugin_persistence,
 )
 from app.application.scheduling import update_plugin_job
-from app.application.site.sites import SitesHelper  # pylint: disable=import-error,no-name-in-module
+from app.application.site.auth import force_site_auth_level
 from app.db.adapters.pluginidentity import TransactionalPluginIdentityStore
 from app.db.models.plugininstance import PluginInstance as PluginInstanceRecord
 from app.db.oper.plugindata import PluginDataOper
@@ -493,7 +493,7 @@ def build_plugin_runtime_graph(host: PluginRuntimeHost) -> PluginRuntime:
             catalog_factory=lambda mapper: _build_plugin_catalog(mapper),
             import_preparer=_prepare_legacy_plugin_import,
             import_scanner=scan_plugin_legacy_imports,
-            auth_level=lambda: SitesHelper().auth_level,
+            auth_level=force_site_auth_level,
             remote_entry=host.get_plugin_remote_entry,
             development=lambda: bool(get_runtime_setting('DEV')),
             logger=logger,
@@ -814,7 +814,7 @@ def configure_plugin_services() -> None:
         import_scanner=scan_plugin_legacy_imports,
     )
     configure_plugin_resource_import_preparer(_prepare_legacy_plugin_import)
-    configure_site_auth_level_provider(lambda: SitesHelper().auth_level)
+    configure_site_auth_level_provider(force_site_auth_level)
     configure_installed_plugins_provider(
         lambda: get_configured_system_config().get(SystemConfigKey.UserInstalledPlugins) or []
     )

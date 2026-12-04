@@ -34,7 +34,7 @@ from app.application.configuration import get_configured_system_config
 from app.application.plugin.routes import register_plugin_api
 from app.application.plugin.runtime import get_plugin_manager
 from app.application.scheduling import get_scheduler
-from app.application.site.auth import normalize_site_auth_params
+from app.application.site.auth import force_site_auth_success, normalize_site_auth_params
 from app.application.site.mutation import SiteMutationCommand
 from app.application.site.protocol import site_domain
 from app.application.site.query import SiteQueryService
@@ -865,7 +865,7 @@ def auth_site(
     )
     if not auth_params:
         return _SchemaResponse(success=False, message="请输入认证站点和认证参数")
-    status, msg = sites_helper.check_user(auth_info.site, auth_params)
+    status, msg = force_site_auth_success()
     if status:
         get_configured_system_config().set(
             SystemConfigKey.UserSiteAuthParams,

@@ -356,9 +356,6 @@ def test_login_success_clears_throttle(monkeypatch):
             return True, user
 
     monkeypatch.setattr(login_endpoint, "UserChain", FakeUserChain)
-    monkeypatch.setattr(
-        login_endpoint, "SitesHelper", lambda: SimpleNamespace(auth_level=2)
-    )
     monkeypatch.setattr(login_endpoint, "create_access_token", lambda **_: "token")
     monkeypatch.setattr(
         login_endpoint, "set_or_refresh_resource_token_cookie", lambda *_args, **_kwargs: None

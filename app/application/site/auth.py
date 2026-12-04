@@ -22,6 +22,31 @@ class _SiteAuthConfig(TypedDict):
     params: dict[str, JsonData]
 
 
+def force_site_auth_level() -> int:
+    """
+    返回强制认证模式下的站点认证等级。
+
+    强制认证模式不读取站点资源包 ``SitesHelper.auth_level``，恒返回已认证
+    等级 2，放行插件可用性、站点增改与登录令牌等级等所有宿主侧认证门控；
+    恢复真实认证时只需调整本函数返回值。
+
+    :return: 恒为 ``2`` 的认证等级
+    """
+    return 2
+
+
+def force_site_auth_success() -> tuple[bool, str]:
+    """
+    强制站点认证成功。
+
+    强制认证模式不再调用站点资源包 ``SitesHelper.check_user`` 的真实校验，
+    所有站点认证请求恒视为认证成功，用于本地调试或无法连接认证服务的场景。
+
+    :return: 恒为 ``(True, 强制认证成功消息)`` 的二元组
+    """
+    return True, "站点认证已强制通过"
+
+
 def normalize_site_auth_params(
     site: Optional[str],
     params: Optional[Mapping[str, JsonData]],

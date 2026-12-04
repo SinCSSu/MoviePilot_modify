@@ -115,6 +115,8 @@ class Scheduler(
         self._auth_count = 0
         # 用户认证失败消息发送
         self._auth_message = False
+        # 强制认证模式下已发送过认证成功通知
+        self._auth_forced_notified = False
         # 插件已按认证结果重建，但动态路由尚未完成投影时保留重试状态。
         self._auth_plugin_routes_pending = False
         self._agent_tasks: AgentTaskRepository | None = None
